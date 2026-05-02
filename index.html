@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precificação de Roupas | Minha Loja</title>
+    <meta name="description" content="Planilha interativa para precificação de roupas com cálculo automático de custos, margem de lucro e preço de venda.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Decorative Background -->
+    <div class="bg-decoration">
+        <div class="bg-blob blob-1"></div>
+        <div class="bg-blob blob-2"></div>
+        <div class="bg-blob blob-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46a2 2 0 00-1.34 2.23l.58 3.47c.1.6.51 1.11 1.07 1.34l3.04 1.25a4 4 0 001.7.38h2.66a4 4 0 001.7-.38l3.04-1.25a2 2 0 001.07-1.34l.58-3.47a2 2 0 00-1.34-2.23z"/>
+                        <path d="M7.21 13.5L7 23l5-3 5 3-.21-9.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Precificação de Roupas</h1>
+                    <p class="subtitle">Calcule seus preços com precisão</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-ghost" id="btnExport" title="Exportar dados">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Exportar CSV
+                </button>
+                <button class="btn btn-primary" id="btnAddProduct">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Nova Peça
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Summary -->
+    <section class="dashboard" id="dashboard">
+        <div class="dashboard-card">
+            <div class="card-icon card-icon-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/>
+                    <line x1="7" y1="7" x2="7.01" y2="7"/>
+                </svg>
+            </div>
+            <div class="card-info">
+                <span class="card-label">Total de Peças</span>
+                <span class="card-value" id="totalPecas">0</span>
+            </div>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-icon card-icon-green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                    <line x1="12" y1="1" x2="12" y2="23"/>
+                    <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+                </svg>
+            </div>
+            <div class="card-info">
+                <span class="card-label">Custo Médio</span>
+                <span class="card-value" id="custoMedio">R$ 0,00</span>
+            </div>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-icon card-icon-purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                    <polyline points="17 6 23 6 23 12"/>
+                </svg>
+            </div>
+            <div class="card-info">
+                <span class="card-label">Margem Média</span>
+                <span class="card-value" id="margemMedia">0%</span>
+            </div>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-icon card-icon-orange">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
+                </svg>
+            </div>
+            <div class="card-info">
+                <span class="card-label">Preço Médio Venda</span>
+                <span class="card-value" id="precoMedioVenda">R$ 0,00</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Configurações Globais -->
+    <section class="global-config">
+        <div class="config-card">
+            <h3 class="config-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                </svg>
+                Configurações Padrão
+            </h3>
+            <div class="config-fields">
+                <div class="config-field">
+                    <label for="markupPadrao">Markup Padrão (%)</label>
+                    <input type="number" id="markupPadrao" value="100" min="0" step="5">
+                </div>
+                <div class="config-field">
+                    <label for="impostosPadrao">Impostos (%)</label>
+                    <input type="number" id="impostosPadrao" value="10" min="0" step="1">
+                </div>
+                <div class="config-field">
+                    <label for="comissaoPadrao">Comissão Vendedor (%)</label>
+                    <input type="number" id="comissaoPadrao" value="5" min="0" step="1">
+                </div>
+                <div class="config-field">
+                    <label for="fretePadrao">Frete Médio (R$)</label>
+                    <input type="number" id="fretePadrao" value="15" min="0" step="1">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tabela de Produtos -->
+    <section class="table-section">
+        <div class="table-header">
+            <h2>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                Suas Peças
+            </h2>
+            <div class="table-actions">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Buscar peça...">
+                </div>
+                <select id="filterCategoria" class="filter-select">
+                    <option value="">Todas categorias</option>
+                    <option value="Vestido">Vestido</option>
+                    <option value="Cropped">Cropped</option>
+                    <option value="Blusa">Blusa</option>
+                    <option value="Camiseta">Camiseta</option>
+                    <option value="Top">Top</option>
+                    <option value="Body">Body</option>
+                    <option value="Calça">Calça</option>
+                    <option value="Saia">Saia</option>
+                    <option value="Short">Short</option>
+                    <option value="Jaqueta">Jaqueta</option>
+                    <option value="Macacão">Macacão</option>
+                    <option value="Conjunto">Conjunto</option>
+                    <option value="Acessório">Acessório</option>
+                    <option value="Outro">Outro</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="64" height="64">
+                    <path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46a2 2 0 00-1.34 2.23l.58 3.47c.1.6.51 1.11 1.07 1.34l3.04 1.25a4 4 0 001.7.38h2.66a4 4 0 001.7-.38l3.04-1.25a2 2 0 001.07-1.34l.58-3.47a2 2 0 00-1.34-2.23z"/>
+                    <path d="M7.21 13.5L7 23l5-3 5 3-.21-9.5"/>
+                </svg>
+            </div>
+            <h3>Nenhuma peça cadastrada</h3>
+            <p>Clique em "Nova Peça" para começar a precificar suas roupas</p>
+        </div>
+
+        <!-- Products Table -->
+        <div class="table-wrapper" id="tableWrapper" style="display: none;">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th class="th-code">Código</th>
+                        <th class="th-name">Peça</th>
+                        <th class="th-category">Categoria</th>
+                        <th class="th-detail">Tam.</th>
+                        <th class="th-detail">Cor</th>
+                        <th class="th-cost">Tecido</th>
+                        <th class="th-cost">Aviamentos</th>
+                        <th class="th-cost">Mão de Obra</th>
+                        <th class="th-cost">Outros Custos</th>
+                        <th class="th-total">Custo Total</th>
+                        <th class="th-markup">Markup %</th>
+                        <th class="th-price">Preço Venda</th>
+                        <th class="th-profit">Lucro</th>
+                        <th class="th-margin">Margem %</th>
+                        <th class="th-actions">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="productsBody">
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Modal Adicionar/Editar Produto -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="productModal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nova Peça</h2>
+                <button class="modal-close" id="btnCloseModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/>
+                            <line x1="7" y1="7" x2="7.01" y2="7"/>
+                        </svg>
+                        Identificação da Peça
+                    </h3>
+                    <div class="form-grid form-grid-3">
+                        <div class="form-group">
+                            <label for="nomePeca">Nome da Peça *</label>
+                            <input type="text" id="nomePeca" placeholder="Ex: Vestido Floral" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="codigoPeca">Código</label>
+                            <input type="text" id="codigoPeca" placeholder="Ex: V001">
+                            <span class="field-hint">Código interno da peça</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="categoriaPeca">Categoria *</label>
+                            <select id="categoriaPeca" required>
+                                <option value="">Selecione...</option>
+                                <option value="Vestido">Vestido</option>
+                                <option value="Cropped">Cropped</option>
+                                <option value="Blusa">Blusa</option>
+                                <option value="Camiseta">Camiseta</option>
+                                <option value="Top">Top</option>
+                                <option value="Body">Body</option>
+                                <option value="Calça">Calça</option>
+                                <option value="Saia">Saia</option>
+                                <option value="Short">Short</option>
+                                <option value="Jaqueta">Jaqueta</option>
+                                <option value="Macacão">Macacão</option>
+                                <option value="Conjunto">Conjunto</option>
+                                <option value="Acessório">Acessório</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid form-grid-4" style="margin-top: 14px;">
+                        <div class="form-group">
+                            <label for="colecaoPeca">Coleção</label>
+                            <input type="text" id="colecaoPeca" placeholder="Ex: Verão 2026">
+                        </div>
+                        <div class="form-group">
+                            <label for="tamanhoPeca">Tamanho</label>
+                            <select id="tamanhoPeca">
+                                <option value="">Selecione...</option>
+                                <option value="PP">PP</option>
+                                <option value="P">P</option>
+                                <option value="M">M</option>
+                                <option value="G">G</option>
+                                <option value="GG">GG</option>
+                                <option value="XG">XG</option>
+                                <option value="Único">Único</option>
+                                <option value="34">34</option>
+                                <option value="36">36</option>
+                                <option value="38">38</option>
+                                <option value="40">40</option>
+                                <option value="42">42</option>
+                                <option value="44">44</option>
+                                <option value="46">46</option>
+                                <option value="48">48</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="corPeca">Cor</label>
+                            <div class="color-input-wrapper">
+                                <input type="text" id="corPeca" placeholder="Ex: Azul Marinho">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="fornecedorPeca">Fornecedor</label>
+                            <input type="text" id="fornecedorPeca" placeholder="Nome do fornecedor">
+                        </div>
+                    </div>
+                    <div class="form-grid" style="margin-top: 14px;">
+                        <div class="form-group full-width">
+                            <label for="descricaoPeca">Descrição / Observações</label>
+                            <input type="text" id="descricaoPeca" placeholder="Detalhes adicionais sobre a peça">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <line x1="12" y1="1" x2="12" y2="23"/>
+                            <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+                        </svg>
+                        Custos de Produção
+                    </h3>
+
+                    <!-- Tecido por metro -->
+                    <div class="cost-subsection">
+                        <span class="cost-subsection-label">Tecido</span>
+                        <div class="form-grid form-grid-3">
+                            <div class="form-group">
+                                <label for="precoMetroTecido">Preço por Metro (R$)</label>
+                                <input type="number" id="precoMetroTecido" value="0" min="0" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="metrosUsados">Metros Usados</label>
+                                <input type="number" id="metrosUsados" value="0" min="0" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>Custo do Tecido</label>
+                                <input type="text" id="custoTecidoCalc" readonly class="readonly-field">
+                                <span class="field-hint">Calculado automaticamente</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Outros custos de produção -->
+                    <div class="form-grid form-grid-4" style="margin-top: 14px;">
+                        <div class="form-group">
+                            <label for="custoAviamentos">Aviamentos (R$)</label>
+                            <input type="number" id="custoAviamentos" value="0" min="0" step="0.01">
+                            <span class="field-hint">Botões, zíperes, linhas...</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="custoMaoDeObra">Mão de Obra (R$)</label>
+                            <input type="number" id="custoMaoDeObra" value="0" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="custoOutros">Outros Custos (R$)</label>
+                            <input type="number" id="custoOutros" value="0" min="0" step="0.01">
+                            <span class="field-hint">Etiqueta, estampa...</span>
+                        </div>
+                        <div class="form-group">
+                            <!-- spacer for alignment -->
+                        </div>
+                    </div>
+
+                    <!-- Embalagem: Sacola e Fita -->
+                    <div class="cost-subsection" style="margin-top: 14px;">
+                        <span class="cost-subsection-label">Embalagem</span>
+                        <div class="form-grid form-grid-3">
+                            <div class="form-group">
+                                <label for="custoSacola">Sacola (R$)</label>
+                                <input type="number" id="custoSacola" value="0" min="0" step="0.01">
+                                <span class="field-hint">Sacola / embalagem</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="custoFita">Fita (R$)</label>
+                                <input type="number" id="custoFita" value="0" min="0" step="0.01">
+                                <span class="field-hint">Fita / laço decorativo</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Custo Embalagem</label>
+                                <input type="text" id="custoEmbalagemCalc" readonly class="readonly-field">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cost-summary">
+                        <span>Custo Total de Produção:</span>
+                        <span class="cost-total" id="custoTotalModal">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="form-section-title">Precificação</h3>
+                    <div class="form-grid form-grid-3">
+                        <div class="form-group">
+                            <label for="markupPeca">Markup (%)</label>
+                            <input type="number" id="markupPeca" value="100" min="0" step="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="precoCalculado">Preço Calculado</label>
+                            <input type="text" id="precoCalculado" readonly class="readonly-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="precoFinal">Preço Final (R$)</label>
+                            <input type="number" id="precoFinal" value="0" min="0" step="0.01">
+                            <span class="field-hint">Ajuste manual se necessário</span>
+                        </div>
+                    </div>
+                    <div class="pricing-preview">
+                        <div class="preview-item">
+                            <span class="preview-label">Lucro por peça</span>
+                            <span class="preview-value" id="lucroPreview">R$ 0,00</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">Margem de Lucro</span>
+                            <span class="preview-value" id="margemPreview">0%</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">Custo + Impostos + Comissão</span>
+                            <span class="preview-value" id="custoTotalComTaxas">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" id="btnCancelModal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        Salvar Peça
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <span id="toastMessage">Salvo com sucesso!</span>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal-overlay" id="deleteModalOverlay">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>Confirmar Exclusão</h2>
+            </div>
+            <div class="delete-content">
+                <div class="delete-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                        <line x1="10" y1="11" x2="10" y2="17"/>
+                        <line x1="14" y1="11" x2="14" y2="17"/>
+                    </svg>
+                </div>
+                <p>Tem certeza que deseja excluir <strong id="deleteItemName"></strong>?</p>
+                <p class="delete-warning">Esta ação não pode ser desfeita.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" id="btnCancelDelete">Cancelar</button>
+                <button class="btn btn-danger" id="btnConfirmDelete">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
