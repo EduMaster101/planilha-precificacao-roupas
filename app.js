@@ -1,9 +1,52 @@
-// ===== DATA STORE =====
-const STORAGE_KEY = 'precificacao_roupas_v1';
+// ===== AUTH SYSTEM =====
+const AUTH_USERS_KEY = 'precificacao_users';
+const AUTH_SESSION_KEY = 'precificacao_session';
+
+async function hashPassword(password) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password + 'precificacao_salt_2026');
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function getUsers() {
+    try {
+        return JSON.parse(localStorage.getItem(AUTH_USERS_KEY)) || [];
+    } catch { return []; }
+}
+
+function saveUsers(users) {
+    localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+}
+
+function getSession() {
+    try {
+        return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY));
+    } catch { return null; }
+}
+
+function setSession(user) {
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+        email: user.email,
+        name: user.name,
+        loggedAt: new Date().toISOString()
+    }));
+}
+
+function clearSession() {
+    localStorage.removeItem(AUTH_SESSION_KEY);
+}
+
+// ===== DATA STORE (per-user) =====
+function getStorageKey() {
+    const session = getSession();
+    return session ? `precificacao_roupas_${session.email}` : 'precificacao_roupas_v1';
+}
 
 function loadProducts() {
     try {
-        const data = localStorage.getItem(STORAGE_KEY);
+        const data = localStorage.getItem(getStorageKey());
         return data ? JSON.parse(data) : [];
     } catch {
         return [];
@@ -11,10 +54,10 @@ function loadProducts() {
 }
 
 function saveProducts(products) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    localStorage.setItem(getStorageKey(), JSON.stringify(products));
 }
 
-let products = loadProducts();
+let products = [];
 let deleteTargetId = null;
 
 // ===== DOM REFS =====
@@ -515,6 +558,138 @@ function exportCSV() {
     showToast('Arquivo CSV exportado com sucesso!');
 }
 
+// ===== AUTH UI =====
+const authScreen = $('#authScreen');
+const appContent = $('#appContent');
+const loginForm = $('#loginForm');
+const signupForm = $('#signupForm');
+const loginError = $('#loginError');
+const signupError = $('#signupError');
+
+function showAuthError(el, msg) {
+    el.textContent = msg;
+    el.classList.add('visible');
+    setTimeout(() => { el.classList.remove('visible'); el.textContent = ''; }, 4000);
+}
+
+function showApp(session) {
+    authScreen.style.display = 'none';
+    appContent.style.display = 'block';
+
+    // Update user info in header
+    const userName = $('#userName');
+    const userAvatar = $('#userAvatar');
+    userName.textContent = session.name;
+    userAvatar.textContent = session.name.charAt(0).toUpperCase();
+
+    // Load user-specific products
+    products = loadProducts();
+    renderTable();
+    updateDashboard();
+
+    // Page load animation
+    document.querySelectorAll('.dashboard-card').forEach((card, i) => {
+        card.style.animation = `fadeInUp 0.5s ease ${i * 0.08}s both`;
+    });
+}
+
+function showAuth() {
+    authScreen.style.display = 'flex';
+    appContent.style.display = 'none';
+    loginForm.style.display = 'block';
+    signupForm.style.display = 'none';
+}
+
+// Toggle between login and signup
+$('#goToSignup').addEventListener('click', (e) => {
+    e.preventDefault();
+    loginForm.style.display = 'none';
+    signupForm.style.display = 'block';
+    signupForm.style.animation = 'authFadeIn 0.3s ease both';
+});
+
+$('#goToLogin').addEventListener('click', (e) => {
+    e.preventDefault();
+    signupForm.style.display = 'none';
+    loginForm.style.display = 'block';
+    loginForm.style.animation = 'authFadeIn 0.3s ease both';
+});
+
+// Toggle password visibility
+document.querySelectorAll('.auth-toggle-pass').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const targetId = btn.dataset.target;
+        const input = document.getElementById(targetId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.style.color = 'var(--accent-primary)';
+        } else {
+            input.type = 'password';
+            btn.style.color = '';
+        }
+    });
+});
+
+// Signup
+signupForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('#signupName').value.trim();
+    const email = $('#signupEmail').value.trim().toLowerCase();
+    const password = $('#signupPassword').value;
+    const confirmPass = $('#signupPasswordConfirm').value;
+
+    if (password !== confirmPass) {
+        showAuthError(signupError, 'As senhas não coincidem.');
+        return;
+    }
+
+    const users = getUsers();
+    if (users.find(u => u.email === email)) {
+        showAuthError(signupError, 'Este e-mail já está cadastrado.');
+        return;
+    }
+
+    const hashedPass = await hashPassword(password);
+    const newUser = { name, email, password: hashedPass, createdAt: new Date().toISOString() };
+    users.push(newUser);
+    saveUsers(users);
+    setSession(newUser);
+    showApp(newUser);
+    showToast(`Bem-vinda(o), ${name}! Conta criada com sucesso.`);
+});
+
+// Login
+loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('#loginEmail').value.trim().toLowerCase();
+    const password = $('#loginPassword').value;
+
+    const users = getUsers();
+    const user = users.find(u => u.email === email);
+
+    if (!user) {
+        showAuthError(loginError, 'E-mail não encontrado.');
+        return;
+    }
+
+    const hashedPass = await hashPassword(password);
+    if (user.password !== hashedPass) {
+        showAuthError(loginError, 'Senha incorreta.');
+        return;
+    }
+
+    setSession(user);
+    showApp(user);
+    showToast(`Bem-vinda(o) de volta, ${user.name}!`);
+});
+
+// Logout
+$('#btnLogout').addEventListener('click', () => {
+    clearSession();
+    products = [];
+    showAuth();
+});
+
 // ===== EVENT LISTENERS =====
 // Add / Save product
 $('#btnAddProduct').addEventListener('click', () => openModal(false));
@@ -608,13 +783,12 @@ document.head.appendChild(style);
 
 // ===== INIT =====
 function init() {
-    renderTable();
-    updateDashboard();
-
-    // Page load animation
-    document.querySelectorAll('.dashboard-card').forEach((card, i) => {
-        card.style.animation = `fadeInUp 0.5s ease ${i * 0.08}s both`;
-    });
+    const session = getSession();
+    if (session) {
+        showApp(session);
+    } else {
+        showAuth();
+    }
 }
 
 init();

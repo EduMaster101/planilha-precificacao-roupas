@@ -18,6 +18,116 @@
         <div class="bg-blob blob-3"></div>
     </div>
 
+    <!-- ===== AUTH SCREEN ===== -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <div class="auth-logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46a2 2 0 00-1.34 2.23l.58 3.47c.1.6.51 1.11 1.07 1.34l3.04 1.25a4 4 0 001.7.38h2.66a4 4 0 001.7-.38l3.04-1.25a2 2 0 001.07-1.34l.58-3.47a2 2 0 00-1.34-2.23z"/>
+                        <path d="M7.21 13.5L7 23l5-3 5 3-.21-9.5"/>
+                    </svg>
+                </div>
+                <h1 class="auth-title">Precificação de Roupas</h1>
+                <p class="auth-subtitle">Gerencie seus preços com precisão</p>
+            </div>
+
+            <!-- Login Form -->
+            <form class="auth-form" id="loginForm">
+                <h2 class="auth-form-title">Entrar na sua conta</h2>
+                <div class="auth-field">
+                    <label for="loginEmail">E-mail</label>
+                    <div class="auth-input-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="loginPassword">Senha</label>
+                    <div class="auth-input-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0110 0v4"/>
+                        </svg>
+                        <input type="password" id="loginPassword" placeholder="Sua senha" required minlength="6">
+                        <button type="button" class="auth-toggle-pass" data-target="loginPassword" aria-label="Mostrar senha">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" class="eye-icon">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="auth-error" id="loginError"></div>
+                <button type="submit" class="btn btn-primary auth-btn">Entrar</button>
+                <p class="auth-switch">
+                    Não tem conta? <a href="#" id="goToSignup">Criar conta</a>
+                </p>
+            </form>
+
+            <!-- Signup Form -->
+            <form class="auth-form" id="signupForm" style="display: none;">
+                <h2 class="auth-form-title">Criar nova conta</h2>
+                <div class="auth-field">
+                    <label for="signupName">Nome</label>
+                    <div class="auth-input-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <input type="text" id="signupName" placeholder="Seu nome" required minlength="2">
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="signupEmail">E-mail</label>
+                    <div class="auth-input-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        <input type="email" id="signupEmail" placeholder="seu@email.com" required>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="signupPassword">Senha</label>
+                    <div class="auth-input-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0110 0v4"/>
+                        </svg>
+                        <input type="password" id="signupPassword" placeholder="Mínimo 6 caracteres" required minlength="6">
+                        <button type="button" class="auth-toggle-pass" data-target="signupPassword" aria-label="Mostrar senha">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" class="eye-icon">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="signupPasswordConfirm">Confirmar Senha</label>
+                    <div class="auth-input-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        <input type="password" id="signupPasswordConfirm" placeholder="Repita a senha" required minlength="6">
+                    </div>
+                </div>
+                <div class="auth-error" id="signupError"></div>
+                <button type="submit" class="btn btn-primary auth-btn">Criar Conta</button>
+                <p class="auth-switch">
+                    Já tem conta? <a href="#" id="goToLogin">Entrar</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== MAIN APP (hidden until logged in) ===== -->
+    <div class="app-content" id="appContent" style="display: none;">
+
     <!-- Header -->
     <header class="header">
         <div class="header-content">
@@ -34,6 +144,10 @@
                 </div>
             </div>
             <div class="header-actions">
+                <div class="user-info" id="userInfo">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <span class="user-name" id="userName">Usuário</span>
+                </div>
                 <button class="btn btn-ghost" id="btnExport" title="Exportar dados">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                         <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
@@ -48,6 +162,14 @@
                         <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
                     Nova Peça
+                </button>
+                <button class="btn btn-ghost btn-logout" id="btnLogout" title="Sair">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Sair
                 </button>
             </div>
         </div>
@@ -474,6 +596,8 @@
             </div>
         </div>
     </div>
+
+    </div><!-- end .app-content -->
 
     <script src="app.js"></script>
 </body>
