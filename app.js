@@ -57,6 +57,39 @@ function saveProducts(products) {
     localStorage.setItem(getStorageKey(), JSON.stringify(products));
 }
 
+// ===== CONFIG PERSISTENCE (per-user) =====
+function getConfigKey() {
+    const session = getSession();
+    return session ? `precificacao_config_${session.email}` : 'precificacao_config_v1';
+}
+
+function loadConfig() {
+    try {
+        const data = localStorage.getItem(getConfigKey());
+        return data ? JSON.parse(data) : null;
+    } catch { return null; }
+}
+
+function saveConfig() {
+    const config = {
+        markup: dom.markupPadrao.value,
+        impostos: dom.impostosPadrao.value,
+        comissao: dom.comissaoPadrao.value,
+        frete: dom.fretePadrao.value
+    };
+    localStorage.setItem(getConfigKey(), JSON.stringify(config));
+}
+
+function applyConfig() {
+    const config = loadConfig();
+    if (config) {
+        dom.markupPadrao.value = config.markup;
+        dom.impostosPadrao.value = config.impostos;
+        dom.comissaoPadrao.value = config.comissao;
+        dom.fretePadrao.value = config.frete;
+    }
+}
+
 let products = [];
 let deleteTargetId = null;
 
@@ -582,7 +615,8 @@ function showApp(session) {
     userName.textContent = session.name;
     userAvatar.textContent = session.name.charAt(0).toUpperCase();
 
-    // Load user-specific products
+    // Load user-specific products and config
+    applyConfig();
     products = loadProducts();
     renderTable();
     updateDashboard();
@@ -690,6 +724,68 @@ $('#btnLogout').addEventListener('click', () => {
     showAuth();
 });
 
+// ===== CHANGE PASSWORD =====
+const changePassOverlay = $('#changePassOverlay');
+const changePassForm = $('#changePassForm');
+const changePassError = $('#changePassError');
+
+function openChangePass() {
+    changePassForm.reset();
+    changePassError.classList.remove('visible');
+    changePassError.textContent = '';
+    changePassOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => $('#currentPassword').focus(), 300);
+}
+
+function closeChangePass() {
+    changePassOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+$('#btnChangePassword').addEventListener('click', openChangePass);
+$('#btnCloseChangePass').addEventListener('click', closeChangePass);
+$('#btnCancelChangePass').addEventListener('click', closeChangePass);
+changePassOverlay.addEventListener('click', (e) => {
+    if (e.target === changePassOverlay) closeChangePass();
+});
+
+changePassForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const session = getSession();
+    if (!session) return;
+
+    const currentPass = $('#currentPassword').value;
+    const newPass = $('#newPassword').value;
+    const confirmPass = $('#confirmNewPassword').value;
+
+    if (newPass !== confirmPass) {
+        showAuthError(changePassError, 'As novas senhas não coincidem.');
+        return;
+    }
+
+    if (newPass.length < 6) {
+        showAuthError(changePassError, 'A nova senha deve ter no mínimo 6 caracteres.');
+        return;
+    }
+
+    const users = getUsers();
+    const user = users.find(u => u.email === session.email);
+    if (!user) return;
+
+    const hashedCurrent = await hashPassword(currentPass);
+    if (user.password !== hashedCurrent) {
+        showAuthError(changePassError, 'Senha atual incorreta.');
+        return;
+    }
+
+    const hashedNew = await hashPassword(newPass);
+    user.password = hashedNew;
+    saveUsers(users);
+    closeChangePass();
+    showToast('Senha alterada com sucesso!');
+});
+
 // ===== EVENT LISTENERS =====
 // Add / Save product
 $('#btnAddProduct').addEventListener('click', () => openModal(false));
@@ -747,6 +843,7 @@ dom.precoFinal.addEventListener('input', () => {
 // Config changes update everything
 [dom.markupPadrao, dom.impostosPadrao, dom.comissaoPadrao, dom.fretePadrao].forEach(input => {
     input.addEventListener('input', () => {
+        saveConfig();
         renderTable();
         updateDashboard();
     });
@@ -755,7 +852,9 @@ dom.precoFinal.addEventListener('input', () => {
 // Keyboard shortcut: Escape to close modals
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-        if (dom.deleteModalOverlay.classList.contains('active')) {
+        if (changePassOverlay.classList.contains('active')) {
+            closeChangePass();
+        } else if (dom.deleteModalOverlay.classList.contains('active')) {
             dom.deleteModalOverlay.classList.remove('active');
             document.body.style.overflow = '';
             deleteTargetId = null;
